@@ -1,0 +1,17 @@
+# Copy to .dev.vars for local `npm run worker:dev` (never commit .dev.vars).
+# Use the same values as your Heroku / .env config — do not hardcode secrets in source.
+
+MONGODB_URL=
+AUTH0_DOMAIN=
+AUTH0_AUDIENCE=
+ADMIN_AUTH0_ID=
+EMAIL_SERVICE=gmail
+EMAIL_USER=
+EMAIL_PASSWORD=
+CONTACT_EMAIL=
+CLOUDFLARE_R2_ACCESS_KEY_ID=
+CLOUDFLARE_R2_SECRET_ACCESS_KEY=
+CLOUDFLARE_R2_BUCKET=
+CLOUDFLARE_R2_ENDPOINT=
+CLOUDFLARE_R2_PUBLIC_BASE_URL=
+NODE_ENV=development

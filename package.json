@@ -5,7 +5,11 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "server": "nodemon index.js"
+    "server": "nodemon index.js",
+    "worker:dev": "wrangler dev",
+    "worker:deploy": "wrangler deploy",
+    "worker:tail": "wrangler tail",
+    "worker:secrets": "node scripts/sync-worker-secrets.cjs"
   },
   "keywords": [
     "api",
@@ -13,7 +17,8 @@
     "nodejs",
     "express",
     "mongodb",
-    "auth0"
+    "auth0",
+    "cloudflare-workers"
   ],
   "author": "Dionne Stratton",
   "license": "ISC",
@@ -27,11 +32,17 @@
     "express": "^4.18.0",
     "express-jwt": "^8.5.1",
     "express-rate-limit": "^8.1.0",
+    "hono": "^4.7.2",
+    "jose": "^5.9.6",
     "jsonwebtoken": "^8.5.1",
     "jwks-rsa": "^3.2.0",
     "mailgen": "^2.0.27",
+    "mongodb": "^6.21.0",
     "mongoose": "^6.3.1",
     "nodemailer": "^6.9.5",
     "nodemon": "^2.0.15"
+  },
+  "devDependencies": {
+    "wrangler": "^4.14.0"
   }
 }

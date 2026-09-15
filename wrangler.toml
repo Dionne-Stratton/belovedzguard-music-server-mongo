@@ -1,0 +1,28 @@
+# Parallel Cloudflare Workers deployment.
+# The Heroku app (npm start → index.js) is unchanged and remains the primary deploy until you cut over.
+
+name = "belovedzguard-music-api"
+main = "worker/index.js"
+compatibility_date = "2025-09-15"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+# Non-secret defaults only. All credentials go in .dev.vars (local) or `wrangler secret put` (production).
+[vars]
+NODE_ENV = "production"
+
+# Local secrets: copy .dev.vars.example → .dev.vars (gitignored), fill from your existing .env.
+# Production secrets (set once per account/environment):
+#   npx wrangler secret put MONGODB_URL
+#   npx wrangler secret put AUTH0_DOMAIN
+#   npx wrangler secret put AUTH0_AUDIENCE
+#   npx wrangler secret put ADMIN_AUTH0_ID
+#   npx wrangler secret put EMAIL_SERVICE
+#   npx wrangler secret put EMAIL_USER
+#   npx wrangler secret put EMAIL_PASSWORD
+#   npx wrangler secret put CONTACT_EMAIL
+#   npx wrangler secret put CLOUDFLARE_R2_ACCESS_KEY_ID
+#   npx wrangler secret put CLOUDFLARE_R2_SECRET_ACCESS_KEY
+#   npx wrangler secret put CLOUDFLARE_R2_BUCKET
+#   npx wrangler secret put CLOUDFLARE_R2_ENDPOINT
+#   npx wrangler secret put CLOUDFLARE_R2_PUBLIC_BASE_URL

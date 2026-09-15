@@ -3,6 +3,7 @@
 ![Node.js](https://img.shields.io/badge/Node.js-16.x-green?logo=node.js)
 ![MongoDB](https://img.shields.io/badge/MongoDB-%2332BA7C?logo=mongodb&logoColor=white)
 ![Express](https://img.shields.io/badge/Express.js-%23000000?logo=express)
+![Cloudflare Workers](https://img.shields.io/badge/Cloudflare%20Workers-F38020?logo=cloudflare&logoColor=white)
 ![Auth0](https://img.shields.io/badge/Auth0-%23EB5424?logo=auth0&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
@@ -31,14 +32,15 @@ A secure REST API for music streaming with user playlists and admin content mana
 
 ## Tech Stack
 
-- **MongoDB** / **Mongoose** - Database and ODM
-- **Node.js** / **Express.js** - REST API framework
+- **MongoDB** - Shared database (Mongoose on Heroku; native driver on Cloudflare Workers)
+- **Node.js** / **Express.js** - Heroku REST API
+- **Cloudflare Workers** / **Hono** / **Wrangler** - Parallel Workers deployment (`worker/`)
 - **Auth0** - Authentication and authorization
 - **JWT** - JSON Web Tokens for secure API access
 - **CORS** - Cross-origin resource sharing
-- **Jwks-rsa** - JSON Web Key Set validation
+- **Cloudflare R2** - Presigned media uploads
 - **Nodemailer** - Email service for contact form
-- **Express-rate-limit** - Rate limiting middleware
+- **Express-rate-limit** / in-Worker limiter - Contact form rate limiting
 
 ---
 
@@ -339,8 +341,12 @@ npm start
 ### Available Scripts
 
 ```bash
-npm start          # Run app with Node (production)
-npm run server     # Run app with nodemon (development)
+npm start              # Heroku / Node Express (production)
+npm run server         # Express with nodemon (development)
+npm run worker:dev     # Cloudflare Worker locally (wrangler + .dev.vars)
+npm run worker:deploy  # Deploy parallel Worker (does not affect Heroku)
+npm run worker:secrets # Sync secrets from .dev.vars via wrangler (values not printed)
+npm run worker:tail    # Tail Worker logs
 ```
 
 ---
@@ -396,7 +402,7 @@ CONTACT_EMAIL=your-email@gmail.com
 
 ## Deployment
 
-This API is deployed on **Heroku** and automatically deploys from the main branch.
+This API currently runs in **parallel** on **Heroku** (Express) and **Cloudflare Workers**. Both use the same MongoDB database and the same route contract. Keep Heroku as the primary URL until the Worker is fully verified in production.
 
 ### Heroku Setup
 
@@ -411,6 +417,7 @@ This API is deployed on **Heroku** and automatically deploys from the main branc
    - `EMAIL_USER`
    - `EMAIL_PASSWORD`
    - `CONTACT_EMAIL` (optional)
+   - Cloudflare R2 variables (see Environment Variables)
 
 3. **Manual deployment** (if needed):
    ```bash
@@ -418,10 +425,40 @@ This API is deployed on **Heroku** and automatically deploys from the main branc
    git push heroku main
    ```
 
-### Production URL
+### Heroku Production URL
 
 - **API Base URL:** `https://belovedzguard-ebf890192e0e.herokuapp.com`
 - **Contact Endpoint:** `https://belovedzguard-ebf890192e0e.herokuapp.com/api/public/contact`
+
+### Cloudflare Workers (parallel)
+
+Worker source lives under `worker/` and is configured with standard Wrangler (`wrangler.toml`). The Express app under `index.js` / `api/` is unchanged.
+
+1. **Local secrets** (gitignored):
+   ```bash
+   cp .dev.vars.example .dev.vars
+   # Fill with the same values as Heroku / .env — never commit .dev.vars
+   npm run worker:dev
+   ```
+
+2. **Production secrets** (never hardcode in source):
+   ```bash
+   npx wrangler login
+   npm run worker:secrets   # reads .dev.vars, does not print values
+   # or: npx wrangler secret put MONGODB_URL
+   ```
+
+3. **Deploy** (Heroku is not modified):
+   ```bash
+   npm run worker:deploy
+   ```
+
+### Cloudflare Worker URL
+
+- **API Base URL:** `https://belovedzguard-music-api.dionnestratton.workers.dev`
+- Same paths as Heroku (e.g. `/api/public/songs`, `/api/public/contact`)
+
+After you verify the Worker in production, point clients to the Worker URL (or a custom domain) and retire Heroku when ready.
 
 ---
 
