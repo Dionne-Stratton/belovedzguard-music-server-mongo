@@ -1,5 +1,5 @@
-# Parallel Cloudflare Workers deployment.
-# The Heroku app (npm start → index.js) is unchanged and remains the primary deploy until you cut over.
+# Cloudflare Workers deployment (production API).
+# Optional local Express app remains at index.js / api/ (npm start).
 
 name = "belovedzguard-music-api"
 main = "worker/index.js"

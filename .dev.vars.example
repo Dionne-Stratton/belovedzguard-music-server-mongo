@@ -1,5 +1,5 @@
 # Copy to .dev.vars for local `npm run worker:dev` (never commit .dev.vars).
-# Use the same values as your Heroku / .env config — do not hardcode secrets in source.
+# Use the same values as your .env config — do not hardcode secrets in source.
 
 MONGODB_URL=
 AUTH0_DOMAIN=

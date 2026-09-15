@@ -1,5 +1,5 @@
 /**
- * Contact form email via nodemailer (same SMTP env vars as Heroku).
+ * Contact form email via nodemailer (same SMTP env vars as local Express).
  * Loaded lazily so the Worker can boot even if SMTP deps are unused on a request.
  */
 async function sendContactEmail(c) {

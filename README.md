@@ -32,15 +32,15 @@ A secure REST API for music streaming with user playlists and admin content mana
 
 ## Tech Stack
 
-- **MongoDB** - Shared database (Mongoose on Heroku; native driver on Cloudflare Workers)
-- **Node.js** / **Express.js** - Heroku REST API
-- **Cloudflare Workers** / **Hono** / **Wrangler** - Parallel Workers deployment (`worker/`)
+- **MongoDB** - Shared Atlas database (native driver on Workers; Mongoose available for local Express)
+- **Cloudflare Workers** / **Hono** / **Wrangler** - Production API (`worker/`)
+- **Node.js** / **Express.js** - Optional local API (`index.js` / `api/`)
 - **Auth0** - Authentication and authorization
 - **JWT** - JSON Web Tokens for secure API access
 - **CORS** - Cross-origin resource sharing
 - **Cloudflare R2** - Presigned media uploads
 - **Nodemailer** - Email service for contact form
-- **Express-rate-limit** / in-Worker limiter - Contact form rate limiting
+- **In-Worker rate limiter** - Contact form rate limiting
 
 ---
 
@@ -341,10 +341,10 @@ npm start
 ### Available Scripts
 
 ```bash
-npm start              # Heroku / Node Express (production)
+npm start              # Local Express API (optional)
 npm run server         # Express with nodemon (development)
 npm run worker:dev     # Cloudflare Worker locally (wrangler + .dev.vars)
-npm run worker:deploy  # Deploy parallel Worker (does not affect Heroku)
+npm run worker:deploy  # Deploy production Worker
 npm run worker:secrets # Sync secrets from .dev.vars via wrangler (values not printed)
 npm run worker:tail    # Tail Worker logs
 ```
@@ -402,42 +402,16 @@ CONTACT_EMAIL=your-email@gmail.com
 
 ## Deployment
 
-This API currently runs in **parallel** on **Heroku** (Express) and **Cloudflare Workers**. Both use the same MongoDB database and the same route contract. Keep Heroku as the primary URL until the Worker is fully verified in production.
+Production runs on **Cloudflare Workers**. The Express app under `index.js` / `api/` remains for local development only.
 
-### Heroku Setup
+### Cloudflare Workers
 
-1. **Connect GitHub repository** to Heroku app
-2. **Set environment variables** in Heroku dashboard:
-
-   - `MONGODB_URL`
-   - `AUTH0_DOMAIN`
-   - `AUTH0_AUDIENCE`
-   - `ADMIN_AUTH0_ID`
-   - `EMAIL_SERVICE`
-   - `EMAIL_USER`
-   - `EMAIL_PASSWORD`
-   - `CONTACT_EMAIL` (optional)
-   - Cloudflare R2 variables (see Environment Variables)
-
-3. **Manual deployment** (if needed):
-   ```bash
-   heroku git:remote -a your-app-name
-   git push heroku main
-   ```
-
-### Heroku Production URL
-
-- **API Base URL:** `https://belovedzguard-ebf890192e0e.herokuapp.com`
-- **Contact Endpoint:** `https://belovedzguard-ebf890192e0e.herokuapp.com/api/public/contact`
-
-### Cloudflare Workers (parallel)
-
-Worker source lives under `worker/` and is configured with standard Wrangler (`wrangler.toml`). The Express app under `index.js` / `api/` is unchanged.
+Worker source lives under `worker/` and is configured with standard Wrangler (`wrangler.toml`).
 
 1. **Local secrets** (gitignored):
    ```bash
    cp .dev.vars.example .dev.vars
-   # Fill with the same values as Heroku / .env — never commit .dev.vars
+   # Fill with the same values as your .env — never commit .dev.vars
    npm run worker:dev
    ```
 
@@ -448,17 +422,15 @@ Worker source lives under `worker/` and is configured with standard Wrangler (`w
    # or: npx wrangler secret put MONGODB_URL
    ```
 
-3. **Deploy** (Heroku is not modified):
+3. **Deploy**:
    ```bash
    npm run worker:deploy
    ```
 
-### Cloudflare Worker URL
+### Production URL
 
 - **API Base URL:** `https://belovedzguard-music-api.dionnestratton.workers.dev`
-- Same paths as Heroku (e.g. `/api/public/songs`, `/api/public/contact`)
-
-After you verify the Worker in production, point clients to the Worker URL (or a custom domain) and retire Heroku when ready.
+- Example: `https://belovedzguard-music-api.dionnestratton.workers.dev/api/public/songs`
 
 ---
 
