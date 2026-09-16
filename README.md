@@ -147,7 +147,7 @@ _Authentication required - Admin only for CREATE/UPDATE/DELETE_
 | GET    | `/api/songs`     | User  | Get all songs         |
 | GET    | `/api/songs/:id` | User  | Get single song by ID |
 | PUT    | `/api/songs/:id` | Admin | Update song by ID     |
-| DELETE | `/api/songs/:id` | Admin | Delete song by ID     |
+| DELETE | `/api/songs/:id` | Admin | Delete song by ID (also removes R2 media assets) |
 
 #### Create / Update Song Payload
 

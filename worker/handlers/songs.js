@@ -1,5 +1,6 @@
 const { toObjectId } = require("../db");
 const { isAdmin } = require("../admin");
+const { deleteSongAssets } = require("../../api/utils/r2");
 
 function slugifyTitle(title) {
   return title
@@ -193,10 +194,17 @@ async function deleteSong(c, db) {
     const id = toObjectId(c.req.param("id"));
     if (!id) return c.json({ error: "Song not found" }, 404);
 
-    const song = await db.collection("songs").findOneAndDelete({ _id: id });
-    const deleted = song && song.value !== undefined ? song.value : song;
-    if (!deleted) return c.json({ error: "Song not found" }, 404);
-    return c.json({ message: "Song deleted" });
+    const song = await db.collection("songs").findOne({ _id: id });
+    if (!song) return c.json({ error: "Song not found" }, 404);
+
+    const assetCleanup = await deleteSongAssets(song);
+    await db.collection("songs").deleteOne({ _id: id });
+
+    return c.json({
+      message: "Song deleted",
+      deletedAssets: assetCleanup.deleted,
+      failedAssets: assetCleanup.failed,
+    });
   } catch (error) {
     return c.json({ error: error.message }, 500);
   }

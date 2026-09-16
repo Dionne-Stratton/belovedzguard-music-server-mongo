@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const Song = mongoose.model("Song");
 const { isAdmin } = require("../middleware/adminAuth");
+const { deleteSongAssets } = require("../utils/r2");
 
 // Helper: convert title to slug
 function slugifyTitle(title) {
@@ -170,7 +171,7 @@ exports.updateSong = async (req, res) => {
   }
 };
 
-// DELETE song
+// DELETE song (Mongo document + R2 media assets)
 exports.deleteSong = async (req, res) => {
   const { id } = req.params;
   const auth0Id = req.auth0Id;
@@ -184,9 +185,17 @@ exports.deleteSong = async (req, res) => {
       return res.status(403).json({ error: "Admin access required" });
     }
 
-    const song = await Song.findByIdAndDelete(id);
+    const song = await Song.findById(id);
     if (!song) return res.status(404).json({ error: "Song not found" });
-    res.json({ message: "Song deleted" });
+
+    const assetCleanup = await deleteSongAssets(song.toObject());
+    await song.deleteOne();
+
+    res.json({
+      message: "Song deleted",
+      deletedAssets: assetCleanup.deleted,
+      failedAssets: assetCleanup.failed,
+    });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
