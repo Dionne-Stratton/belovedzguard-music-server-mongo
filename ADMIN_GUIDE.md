@@ -48,6 +48,8 @@ Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
 
 ### Songs Management
 
+When adding or editing a song in the admin, copy the link from YouTube’s **Share** button and paste it into **YouTube URL**. The server converts the share link to an embed URL when you save. You can also paste a YouTube watch link, embed URL, or iframe code.
+
 #### Create Song (Admin Only)
 
 ```http
@@ -58,7 +60,7 @@ Content-Type: application/json
 {
   "title": "Song Title",
   "genre": "Gospel",
-  "youTube": "https://youtube.com/watch?v=example"
+  "youTube": "https://youtu.be/aqz-KE-bpKQ"
 }
 ```
 
@@ -69,7 +71,7 @@ Content-Type: application/json
   "_id": "64a1b2c3d4e5f6789012345",
   "title": "Song Title",
   "genre": "Gospel",
-  "youTube": "https://youtube.com/watch?v=example"
+  "youTube": "https://www.youtube.com/embed/aqz-KE-bpKQ"
 }
 ```
 
@@ -82,9 +84,12 @@ Content-Type: application/json
 
 {
   "title": "Updated Title",
-  "genre": "Updated Genre"
+  "genre": "Updated Genre",
+  "youTube": "https://youtu.be/aqz-KE-bpKQ"
 }
 ```
+
+Omit `youTube` to keep the existing link, or send an empty string to remove it. An invalid link returns `400`.
 
 #### Delete Song (Admin Only)
 

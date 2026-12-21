@@ -81,7 +81,7 @@ A secure REST API for music streaming with user playlists and admin content mana
 | songThumbnail         | String   | no        | Static thumbnail image URL             |
 | animatedSongThumbnail | String   | no        | Animated thumbnail video URL           |
 | videoThumbnail        | String   | no        | Video thumbnail image URL              |
-| youTube               | String   | no        | YouTube video URL                      |
+| youTube               | String   | no        | YouTube video URL, stored as an embed URL |
 | bandcamp              | String   | no        | Bandcamp track URL (slug-based)        |
 | lyrics                | String   | no        | Lyrics file URL                        |
 | description           | String   | no        | Song description                       |
@@ -155,7 +155,7 @@ _Authentication required - Admin only for CREATE/UPDATE/DELETE_
 {
   "title": "Amazing Grace",
   "genre": "Gospel",
-  "youTube": "https://youtube.com/watch?v=example",
+  "youTube": "https://youtu.be/aqz-KE-bpKQ",
   "description": "Optional description",
   "verse": "Amazing grace...",
   "isDraft": false,
@@ -172,6 +172,7 @@ _Authentication required - Admin only for CREATE/UPDATE/DELETE_
 }
 ```
 
+- `youTube` is optional. Send a YouTube share or watch link, an embed URL, or YouTube iframe code. The server saves an embed URL for both create and update requests. Invalid input returns `400`. On update, omit the field to keep the saved link or send an empty string to clear it.
 - `assets` is optional but recommended for new uploads; any missing asset keeps its previous value.
 - Response returns the full song document, including stored `mp3Key`, `songThumbnailKey`, etc.
 
@@ -480,7 +481,7 @@ Worker source lives under `worker/` and is configured with standard Wrangler (`w
   "songThumbnail": "https://media.belovedzguard.com/song-thumbnails/amazing-grace.jpg",
   "animatedSongThumbnail": "https://media.belovedzguard.com/animated-song-thumbnails/amazing-grace.mp4",
   "videoThumbnail": "https://media.belovedzguard.com/video-thumbnails/amazing-grace.jpg",
-  "youTube": "https://youtube.com/watch?v=example",
+  "youTube": "https://www.youtube.com/embed/aqz-KE-bpKQ",
   "lyrics": "https://media.belovedzguard.com/lyrics/amazing-grace.md",
   "description": "A timeless hymn of grace and redemption",
   "verse": "Amazing grace, how sweet the sound, That saved a wretch like me"
