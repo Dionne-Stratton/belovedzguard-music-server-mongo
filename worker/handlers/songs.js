@@ -1,6 +1,7 @@
 const { toObjectId } = require("../db");
 const { isAdmin } = require("../admin");
 const { deleteSongAssets } = require("../../api/utils/r2");
+const { normalizeYouTubeUrl, INVALID_YOUTUBE_LINK } = require("../../api/utils/youtube");
 
 function slugifyTitle(title) {
   return title
@@ -87,11 +88,16 @@ async function createSong(c, db) {
       return c.json({ error: "Title and genre are required" }, 400);
     }
 
+    const normalizedYouTube = normalizeYouTubeUrl(youTube);
+    if (youTube !== undefined && normalizedYouTube === undefined) {
+      return c.json({ error: INVALID_YOUTUBE_LINK }, 400);
+    }
+
     const assetFields = withAssetDefaults(body);
     const doc = {
       title,
       genre,
-      youTube,
+      youTube: normalizedYouTube,
       description,
       verse,
       ...assetFields,
@@ -153,6 +159,14 @@ async function updateSong(c, db) {
 
     const body = await c.req.json();
     const updates = { ...body };
+    if (Object.prototype.hasOwnProperty.call(updates, "youTube")) {
+      const normalizedYouTube = normalizeYouTubeUrl(updates.youTube);
+      if (normalizedYouTube === undefined) {
+        return c.json({ error: INVALID_YOUTUBE_LINK }, 400);
+      }
+      updates.youTube = normalizedYouTube;
+    }
+
     const assetUpdates = withAssetDefaults(updates);
     delete updates.assets;
     Object.assign(updates, assetUpdates);
