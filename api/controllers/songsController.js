@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const Song = mongoose.model("Song");
 const { isAdmin } = require("../middleware/adminAuth");
 const { deleteSongAssets } = require("../utils/r2");
+const { normalizeYouTubeUrl, INVALID_YOUTUBE_LINK } = require("../utils/youtube");
 
 // Helper: convert title to slug
 function slugifyTitle(title) {
@@ -92,12 +93,17 @@ exports.createSong = async (req, res) => {
       return res.status(400).json({ error: "Title and genre are required" });
     }
 
+    const normalizedYouTube = normalizeYouTubeUrl(youTube);
+    if (youTube !== undefined && normalizedYouTube === undefined) {
+      return res.status(400).json({ error: INVALID_YOUTUBE_LINK });
+    }
+
     // Duplicate titles are allowed (versions differ by thumbnails)
     const assetFields = withAssetDefaults(req.body);
     const newSong = new Song({
       title,
       genre,
-      youTube,
+      youTube: normalizedYouTube,
       description,
       verse,
       ...assetFields,
@@ -155,6 +161,14 @@ exports.updateSong = async (req, res) => {
     }
 
     const updates = { ...req.body };
+    if (Object.prototype.hasOwnProperty.call(updates, "youTube")) {
+      const normalizedYouTube = normalizeYouTubeUrl(updates.youTube);
+      if (normalizedYouTube === undefined) {
+        return res.status(400).json({ error: INVALID_YOUTUBE_LINK });
+      }
+      updates.youTube = normalizedYouTube;
+    }
+
     const assetUpdates = withAssetDefaults(updates);
     delete updates.assets;
     Object.assign(updates, assetUpdates);
